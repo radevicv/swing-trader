@@ -59,6 +59,14 @@ export const TYPOGRAPHY = {
     height: '36px',
     borderRadius: '3px',
     border: '1px solid #C9C9C9',
+  },
+  balanceAmount: {
+    fontFamily: 'Inter',
+    fontWeight: 600,
+    fontStyle: 'normal',
+    fontSize: '40px',
+    lineHeight: '100%',
+    letterSpacing: '0%',
   }
 } as const;
 
