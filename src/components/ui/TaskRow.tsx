@@ -17,6 +17,7 @@ interface TaskRowProps {
   onClose?: () => void;
   onSettings?: () => void;
   onDelete?: () => void;
+  onRefresh?: () => void;
 }
 
 export const TaskRow: React.FC<TaskRowProps> = ({
@@ -33,7 +34,8 @@ export const TaskRow: React.FC<TaskRowProps> = ({
   onClick,
   onClose,
   onSettings,
-  onDelete
+  onDelete,
+  onRefresh
 }) => {
   const isProfitPositive = totalProfit >= 0;
   const isLong = position === 'Long';
@@ -51,7 +53,13 @@ export const TaskRow: React.FC<TaskRowProps> = ({
       >
         {/* IME TASKA */}
         <div className="flex items-center min-w-0">
-          <div className="w-1 h-6 bg-blue-500 rounded-full mr-2 flex-shrink-0"></div>
+          <div className={`w-1 h-6 rounded-full mr-2 flex-shrink-0 ${
+            taskStatus === 'Open' 
+              ? 'bg-blue-500' 
+              : taskStatus === 'Closed'
+              ? 'bg-gray-500'
+              : 'bg-yellow-500'
+          }`}></div>
           <span className="text-gray-800 text-sm truncate">{taskName}</span>
         </div>
 
@@ -112,20 +120,36 @@ export const TaskRow: React.FC<TaskRowProps> = ({
 
         {/* STRATEGIJA */}
         <div className="flex items-center gap-2 min-w-0">
-          {hasEntryStrategy && (
-            <button className="px-2 py-1 rounded text-xs font-medium border border-green-300 text-green-600 bg-green-50">
-              Ulazna
-            </button>
-          )}
-          {hasExitStrategy && (
-            <button className="px-2 py-1 rounded text-xs font-medium border border-red-300 text-red-600 bg-red-50">
-              Izlazna
-            </button>
-          )}
+          <div className="flex gap-1 -ml-2">
+            {hasEntryStrategy && (
+              <button className="px-2 py-1 rounded text-xs font-medium border border-green-300 text-green-600 bg-green-50">
+                Ulazna
+              </button>
+            )}
+            {hasExitStrategy && (
+              <button className="px-2 py-1 rounded text-xs font-medium border border-red-300 text-red-600 bg-red-50">
+                Izlazna
+              </button>
+            )}
+          </div>
           
           {/* Action buttons */}
           <div className="flex items-center gap-1 ml-auto">
-            {onClose && (
+            {/* Refresh button - shown when task is closed */}
+            {taskStatus === 'Closed' && onRefresh && (
+              <button 
+                onClick={onRefresh}
+                className="w-6 h-6 bg-blue-500 hover:bg-blue-600 rounded flex items-center justify-center transition-colors"
+                title="Osveži"
+              >
+                <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+            )}
+            
+            {/* Close button - shown when task is not closed */}
+            {taskStatus !== 'Closed' && onClose && (
               <button 
                 onClick={onClose}
                 className="w-6 h-6 bg-red-500 hover:bg-red-600 rounded flex items-center justify-center transition-colors"
@@ -176,7 +200,13 @@ export const TaskRow: React.FC<TaskRowProps> = ({
         {/* Header with task name and status */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center">
-            <div className="w-1 h-6 bg-blue-500 rounded-full mr-2"></div>
+            <div className={`w-1 h-6 rounded-full mr-2 ${
+              taskStatus === 'Open' 
+                ? 'bg-blue-500' 
+                : taskStatus === 'Closed'
+                ? 'bg-gray-500'
+                : 'bg-yellow-500'
+            }`}></div>
             <span className="text-gray-800 font-semibold text-sm">{taskName}</span>
           </div>
           <button className={`px-3 py-1 rounded-full text-xs font-medium border ${
@@ -237,7 +267,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({
 
         {/* Strategy buttons */}
         <div className="flex items-center justify-between">
-          <div className="flex gap-2">
+          <div className="flex gap-2 -ml-1">
             {hasEntryStrategy && (
               <button className="px-2 py-1 rounded text-xs font-medium border border-green-300 text-green-600 bg-green-50">
                 Ulazna
@@ -252,7 +282,21 @@ export const TaskRow: React.FC<TaskRowProps> = ({
           
           {/* Action buttons */}
           <div className="flex items-center gap-1">
-            {onClose && (
+            {/* Refresh button - shown when task is closed */}
+            {taskStatus === 'Closed' && onRefresh && (
+              <button 
+                onClick={onRefresh}
+                className="w-6 h-6 bg-blue-500 hover:bg-blue-600 rounded flex items-center justify-center transition-colors"
+                title="Osveži"
+              >
+                <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+            )}
+            
+            {/* Close button - shown when task is not closed */}
+            {taskStatus !== 'Closed' && onClose && (
               <button 
                 onClick={onClose}
                 className="w-6 h-6 bg-red-500 hover:bg-red-600 rounded flex items-center justify-center transition-colors"

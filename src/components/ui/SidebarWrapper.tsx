@@ -28,7 +28,8 @@ export default function SidebarWrapper({ children }: SidebarWrapperProps) {
   };
 
   const handleLogoutConfirm = () => {
-    // Ovde bi išla logika za logout
+    // Obriši authToken iz localStorage
+    localStorage.removeItem('authToken');
     console.log('Logging out...');
     setShowLogoutConfirm(false);
     router.push('/login');

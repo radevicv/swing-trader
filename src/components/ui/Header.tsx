@@ -23,6 +23,8 @@ export default function Header({ mobileMenuOpen, setMobileMenuOpen }: HeaderProp
         return 'Strategije';
       case '/instrumenti':
         return 'Instrumenti';
+      case '/charts':
+        return 'Charts';
       case '/arhiva':
         return 'Arhiva';
       default:

@@ -32,6 +32,8 @@ export default function Login() {
     const res = await response.json();
     console.log(res);
     if(res.status === "success"){
+      // Postavi authToken u localStorage kada se uspešno uloguješ
+      localStorage.setItem('authToken', 'authenticated');
       router.push("/dashboard");
     }else{
       setError("Pogrešan email ili šifra. Pokušajte ponovo.");

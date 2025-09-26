@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { KomandnaTablaLogo } from './KomandnaTablaLogo';
 import { TaskoviLogo } from './TaskoviLogo';
 import { StrategijeLogo } from './StrategijeLogo';
+import { ChartsLogo } from './ChartsLogo';
 import { OdjavaLogo } from './OdjavaLogo';
 import { Logo } from './Logo';
 import { LogoText } from './LogoText';
@@ -101,13 +102,25 @@ export default function Sidebar({
               </button>
               
               <button 
-                onClick={() => {/* router.push('/arhiva') */}}
+                onClick={() => router.push('/arhiva')}
                 className="w-full flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-[#07617D] hover:text-white transition-colors group"
               >
                 <StrategijeLogo className="w-6 h-6" />
                 {sidebarOpen && (
                   <span className="ml-3 font-medium group-hover:text-white">
                     Arhiva
+                  </span>
+                )}
+              </button>
+              
+              <button 
+                onClick={() => router.push('/charts')}
+                className="w-full flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-[#07617D] hover:text-white transition-colors group"
+              >
+                <ChartsLogo className="w-6 h-6" />
+                {sidebarOpen && (
+                  <span className="ml-3 font-medium group-hover:text-white">
+                    Charts
                   </span>
                 )}
               </button>
@@ -223,12 +236,22 @@ export default function Sidebar({
                 </button>
                 
                 <button 
-                  onClick={() => { /* router.push('/arhiva'); */ closeMobileMenu(); }}
+                  onClick={() => { router.push('/arhiva'); closeMobileMenu(); }}
                   className="w-full flex items-center px-4 py-4 text-gray-700 rounded-lg hover:bg-[#07617D] hover:text-white transition-colors group"
                 >
                   <StrategijeLogo className="w-6 h-6 mr-4" />
                   <span className="text-lg font-medium group-hover:text-white">
                     Arhiva
+                  </span>
+                </button>
+                
+                <button 
+                  onClick={() => { router.push('/charts'); closeMobileMenu(); }}
+                  className="w-full flex items-center px-4 py-4 text-gray-700 rounded-lg hover:bg-[#07617D] hover:text-white transition-colors group"
+                >
+                  <ChartsLogo className="w-6 h-6 mr-4" />
+                  <span className="text-lg font-medium group-hover:text-white">
+                    Charts
                   </span>
                 </button>
               </nav>
