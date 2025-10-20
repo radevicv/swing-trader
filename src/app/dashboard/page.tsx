@@ -195,12 +195,12 @@ function DashboardContent() {
                     <div className="flex justify-end">
                       <button className={`px-3 py-1 rounded-full text-xs font-medium border ${
                         task.taskStatusId === 1 
-                          ? 'border-blue-300 text-blue-600 bg-blue-50' 
+                          ? 'border-gray-300 text-gray-600 bg-gray-50' 
                           : task.taskStatusId === 2
-                          ? 'border-gray-300 text-gray-600 bg-gray-50'
+                          ? 'border-blue-300 text-blue-600 bg-blue-50'
                           : 'border-yellow-300 text-yellow-600 bg-yellow-50'
                       }`}>
-                        {task.taskStatusId === 1 ? 'Open' : task.taskStatusId === 2 ? 'Closed' : 'Idle'}
+                        {task.taskStatusId === 1 ? 'Closed' : task.taskStatusId === 2 ? 'Open' : 'Idle'}
                       </button>
                     </div>
                     
@@ -248,8 +248,8 @@ function DashboardContent() {
                                 <div>
                                   <span className="text-gray-500 text-xs uppercase font-medium">STATUS</span>
                                   <div>
-                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${position.positionStatusId === 1 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
-                                      {position.positionStatusId === 1 ? 'Otvorena' : 'Zatvorena'}
+                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${position.positionStatusId === 2 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+                                      {position.positionStatusId === 1 ? 'Closed' : position.positionStatusId === 2 ? 'Open' : 'Unknown'}
                                     </span>
                                   </div>
                                 </div>
@@ -359,12 +359,12 @@ function DashboardContent() {
                         <div className="text-gray-500 text-xs uppercase font-medium mb-1">STATUS</div>
                         <button className={`px-3 py-1 rounded-full text-xs font-medium border ${
                           task.taskStatusId === 1 
-                            ? 'border-blue-300 text-blue-600 bg-blue-50' 
+                            ? 'border-gray-300 text-gray-600 bg-gray-50' 
                             : task.taskStatusId === 2
-                            ? 'border-gray-300 text-gray-600 bg-gray-50'
+                            ? 'border-blue-300 text-blue-600 bg-blue-50'
                             : 'border-yellow-300 text-yellow-600 bg-yellow-50'
                         }`}>
-                          {task.taskStatusId === 1 ? 'Open' : task.taskStatusId === 2 ? 'Closed' : 'Idle'}
+                          {task.taskStatusId === 1 ? 'Closed' : task.taskStatusId === 2 ? 'Open' : 'Idle'}
                         </button>
                       </div>
                       
@@ -419,8 +419,8 @@ function DashboardContent() {
                         <div>
                           <span className="text-gray-500 text-xs uppercase font-medium">STATUS</span>
                           <div>
-                                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${position.positionStatusId === 1 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
-                                    {position.positionStatusId === 1 ? 'Otvorena' : 'Zatvorena'}
+                                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${position.positionStatusId === 2 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+                                    {position.positionStatusId === 1 ? 'Closed' : position.positionStatusId === 2 ? 'Open' : 'Unknown'}
                                   </span>
                           </div>
                         </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { TaskRow } from '@/components/ui/TaskRow';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Task } from '@/types/types';
 import { useTasks } from '@/hooks/useTasks';
 import { useInstruments } from '@/hooks/useInstruments';
@@ -9,13 +9,24 @@ import { useStrategies } from '@/hooks/useStrategies';
 import AuthGuard from '@/components/ui/AuthGuard';
 
 function TaskoviPageContent() {
-  const { tasks, loading, error, refreshTasks } = useTasks();
+  const { tasks, loading, error, refreshTasks, createTask } = useTasks();
   const { instruments } = useInstruments();
   const { strategies } = useStrategies();
+
+  // Set default values when instruments and strategies are loaded
+  useEffect(() => {
+    if (instruments.length > 0 && !formData.instrument) {
+      setFormData(prev => ({ ...prev, instrument: instruments[0].name }));
+    }
+    if (strategies.length > 0 && !formData.entryStrategy) {
+      setFormData(prev => ({ ...prev, entryStrategy: strategies[0].name }));
+    }
+  }, [instruments, strategies]);
   const [selectedTaskIndex, setSelectedTaskIndex] = useState<number | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [validationErrors, setValidationErrors] = useState<{[key: string]: string}>({});
   const [touchedFields, setTouchedFields] = useState<{[key: string]: boolean}>({});
+  const [isCreating, setIsCreating] = useState(false);
   const [formData, setFormData] = useState({
     taskName: '',
     instrument: '',
@@ -161,7 +172,9 @@ function TaskoviPageContent() {
     setTouchedFields({});
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    console.log('Form submitted with data:', formData);
+    
     // Validiraj sva obavezna polja
     const fieldsToValidate = ['taskName', 'quantity', 'cycles', 'maxLoss', 'minProfitPerCycle', 'maxLossPerCycle', 'trailSize'];
     
@@ -184,32 +197,75 @@ function TaskoviPageContent() {
       return !value || value <= 0;
     });
     
+    console.log('Validation errors:', validationErrors);
+    console.log('Has errors:', hasErrors);
+    
     if (hasErrors) {
+      console.log('Form has validation errors, not submitting');
       return; // Ne šalji formu ako ima grešaka
     }
     
-    console.log('Form submitted:', formData);
-    
-    // Create new task from form data
-    const newTask = {
-      taskName: formData.taskName,
-      instrument: formData.instrument,
-      taskStatus: "Open" as const,
-      quantity: formData.quantity,
-      position: formData.position as "Long" | "Short",
-      cycles: `0 / ${formData.cycles}`,
-      totalProfit: 0,
-      hasEntryStrategy: formData.entryStrategy !== '',
-      hasExitStrategy: true // Assuming exit strategy is always true for now
-    };
+    try {
+      console.log('Starting task creation...');
+      setIsCreating(true);
+      
+      // Find selected instrument and strategy IDs
+      const selectedInstrument = instruments.find(inst => inst.name === formData.instrument);
+      const selectedStrategy = strategies.find(strat => strat.name === formData.entryStrategy);
+      
+      console.log('Available instruments:', instruments);
+      console.log('Available strategies:', strategies);
+      console.log('Form instrument:', formData.instrument);
+      console.log('Form entry strategy:', formData.entryStrategy);
+      console.log('Selected instrument:', selectedInstrument);
+      console.log('Selected strategy:', selectedStrategy);
+      
+      // Create task data for API
+      const taskData = {
+        id: 0,
+        taskName: formData.taskName,
+        quantity: formData.quantity,
+        dailyProfit: 0,
+        totalProfit: 0,
+        totalMaxLoss: formData.maxLoss,
+        maxLossPerCycle: formData.maxLossPerCycle,
+        minProfitPerCycle: formData.minProfitPerCycle,
+        trailStart: formData.trailSize,
+        currentCycle: 0,
+        totalCycles: formData.cycles,
+        closeEndOfTheDay: formData.closeAtEndOfDay,
+        taskStatusId: 2, // Open status
+        positionTypeId: formData.position === 'Long' ? 1 : 2,
+        instrumentId: selectedInstrument?.id || 0,
+        userId: 1, // TODO: Get from user context or token
+        entryStratgyId: selectedStrategy?.id || 0,
+        buyOnCreation: formData.buyOnCreation
+      };
 
-    // Add new task to the list
-    // Note: In a real app, you'd send this to the API first
-    // For now, we'll just refresh the list
-    refreshTasks();
-    
-    setIsModalOpen(false);
-    resetForm();
+      // Validate required fields
+      if (!selectedInstrument) {
+        throw new Error('Molimo odaberite instrument');
+      }
+      
+      if (!selectedStrategy) {
+        throw new Error('Molimo odaberite ulaznu strategiju');
+      }
+
+      console.log('Task data to send:', taskData);
+
+      // Create task via API
+      console.log('Calling createTask API...');
+      await createTask(taskData);
+      console.log('Task created successfully!');
+      
+      setIsModalOpen(false);
+      resetForm();
+    } catch (error) {
+      console.error('Error creating task:', error);
+      // Error is already handled in createTask function
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   // Loading state
@@ -308,7 +364,7 @@ function TaskoviPageContent() {
                 key={task.id}
                 taskName={task.taskName}
                 instrument={task.instrument.name}
-                taskStatus={task.taskStatusId === 1 ? 'Open' : task.taskStatusId === 2 ? 'Closed' : 'Idle'}
+                taskStatus={task.taskStatusId === 1 ? 'Closed' : task.taskStatusId === 2 ? 'Open' : 'Idle'}
                 quantity={task.quantity}
                 position={task.positionTypeId === 1 ? 'Long' : 'Short'}
                 cycles={`${task.currentCycle} / ${task.totalCycles}`}
@@ -745,9 +801,20 @@ function TaskoviPageContent() {
                   </button>
                   <button
                     onClick={handleSubmit}
-                    className="bg-[#07617D] hover:bg-[#054a5f] text-white px-6 py-2 rounded-md font-medium transition-colors duration-200"
+                    disabled={isCreating}
+                    className={`px-6 py-2 rounded-md font-medium transition-colors duration-200 flex items-center gap-2 ${
+                      isCreating 
+                        ? 'bg-gray-400 cursor-not-allowed' 
+                        : 'bg-[#07617D] hover:bg-[#054a5f]'
+                    } text-white`}
                   >
-                    Kreiraj task
+                    {isCreating && (
+                      <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                    )}
+                    {isCreating ? 'Kreiranje...' : 'Kreiraj task'}
                   </button>
                 </div>
               </div>
